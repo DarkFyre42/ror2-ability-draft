@@ -1,11 +1,14 @@
-﻿using AbilityDraft.Utils.Paths;
+﻿using AbilityDraft.Utils;
+using Paths = AbilityDraft.Utils.Paths;
 using EntityStates.Huntress.HuntressWeapon;
+using EntityStates.Toolbot;
 using EntityStates.Treebot.Weapon;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using SkillDef = RoR2.Skills.SkillDef;
 
 namespace AbilityDraft.Fixes
 {
@@ -131,6 +134,18 @@ namespace AbilityDraft.Fixes
                 }
             };
 
+            // Fixes Powertool animation
+            On.EntityStates.Toolbot.ToolbotDualWield.OnEnter += (orig, self) =>
+            {
+                orig(self);
+                Log.Debug(self.characterBody.name);
+                if (!self.characterBody.name.Contains("ToolbotBody"))
+                {
+                    EntityState.Destroy(self.coverLeftInstance);
+                    EntityState.Destroy(self.coverRightInstance);
+                }
+            };
+
             // Fixes Huntress flurry not firing 3 arrows if missing the animation
             On.EntityStates.Huntress.HuntressWeapon.FireSeekingArrow.FixedUpdate += (orig, self) =>
             {
@@ -142,6 +157,7 @@ namespace AbilityDraft.Fixes
                 orig(self);
             };
 
+            // Fix Rex being unable to aim mortars if they're bound to non-secondary slot
             IL.EntityStates.Treebot.Weapon.AimMortar2.KeyIsDown += (il) =>
             {
                 ILCursor c = new ILCursor(il);
@@ -158,19 +174,20 @@ namespace AbilityDraft.Fixes
                     c.EmitDelegate<Func<AimMortar2, InputBankTest.ButtonState>>((aimMortar) =>
                     {
                         string activatorSkill = aimMortar.activatorSkillSlot.skillDef.skillName;
-                        for (int i = 0; i < 4; i++)
+                        for (int i = 0; i < aimMortar.characterBody.skillLocator.allSkills.Length; i++)
                         {
-                            if (activatorSkill == aimMortar.characterBody.skillLocator.allSkills[i].skillDef.skillName)
+                            GenericSkill mortarSkill = aimMortar.characterBody.skillLocator.allSkills[i];
+                            if (activatorSkill == mortarSkill.skillDef.skillName)
                             {
-                                switch (i)
+                                switch (aimMortar.characterBody.skillLocator.FindSkillSlot(mortarSkill))
                                 {
-                                    case 0:
+                                    case SkillSlot.Primary:
                                         return aimMortar.inputBank.skill1;
-                                    case 1:
+                                    case SkillSlot.Secondary:
                                         return aimMortar.inputBank.skill2;
-                                    case 2:
+                                    case SkillSlot.Utility:
                                         return aimMortar.inputBank.skill3;
-                                    case 3:
+                                    case SkillSlot.Special:
                                         return aimMortar.inputBank.skill4;
                                 }
                             }

@@ -55,13 +55,44 @@ namespace AbilityDraft.Artifacts
 
                 if (playerHasDrafted.Add(body.master))
                 {
-                    var primarySelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
-                    var secondarySelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
-                    var utilSelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
-                    var specialSelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
-                    while (Skills.primaryChangers.Contains(skills[primarySelect]))
+                    int primarySelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                    int secondarySelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                    int utilSelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                    int specialSelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+
+                    // Prevent player from getting unusable primary
+                    while (Skills.cannotBePrimaries.Contains(skills[primarySelect]))
                     {
                         primarySelect = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                    }
+
+                    
+                    Skill[] nonPrimarySkills = { skills[secondarySelect], skills[utilSelect], skills[specialSelect] };
+
+                    // Select random primary skill for retool/powermode
+                    if (nonPrimarySkills.Any(skill => skill == Skill.Retool) || nonPrimarySkills.Any(skill => skill == Skill.PowerMode))
+                    {
+                        // Prevent player from getting 2 retools/power modes
+                        while (nonPrimarySkills.Count(skill => skill == Skill.Retool || skill == Skill.PowerMode) >= 2)
+                        {
+                            int newSkillVal = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                            if (skills[secondarySelect] == Skill.Retool || skills[secondarySelect] == Skill.PowerMode)
+                                secondarySelect = newSkillVal;
+                            else if (skills[utilSelect] == Skill.Retool || skills[utilSelect] == Skill.PowerMode)
+                                utilSelect = newSkillVal;
+                            nonPrimarySkills = new[] { skills[secondarySelect], skills[utilSelect], skills[specialSelect] };
+                        }
+                    }
+
+                    // Prevent player from getting 2 supply drop skills
+                    while (nonPrimarySkills.Count(skill => skill == Skill.Supply) >= 2)
+                    {
+                        int newSkillVal = UnityEngine.Random.RandomRangeInt(0, skills.Length - 1);
+                        if (skills[secondarySelect] == Skill.Supply)
+                            secondarySelect = newSkillVal;
+                        else if (skills[utilSelect] == Skill.Supply)
+                            utilSelect = newSkillVal;
+                        nonPrimarySkills = new[] { skills[secondarySelect], skills[utilSelect], skills[specialSelect] };
                     }
 
                     playerSkillDict[body.master] = [primarySelect, secondarySelect, utilSelect, specialSelect];

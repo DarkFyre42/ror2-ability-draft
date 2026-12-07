@@ -10,16 +10,18 @@ using Paths = AbilityDraft.Utils.Paths;
 namespace AbilityDraft.Fixes
 {
     // Code from https://github.com/pseudopulse/skillswap/blob/ff210076e9f93157ed2e302e786c1143304e6c67/SkillSwap/Fixes/Components.cs
-    public class Components
+    public class SurvivorComponents
     {
         private static List<SkillDef> corruptions = new();
         private static List<SkillDef> falseSons = new();
+        private static List<SkillDef> chefs = new();
         internal static void Perform()
         {
             On.RoR2.CharacterBody.Start += Huntress;
             On.RoR2.CharacterBody.Start += Viend;
             //On.RoR2.CharacterBody.Start += Acolyte;
             On.RoR2.CharacterBody.Start += FalseSon;
+            On.RoR2.CharacterBody.Start += Chef;
 
             corruptions.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.CrushHealth));
             corruptions.Add(AddressableUtils.Load<VoidSurvivorSkillDef>(Paths.VoidSurvivorSkillDef.CrushCorruption));
@@ -30,6 +32,14 @@ namespace AbilityDraft.Fixes
             falseSons.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.FalseSonMeridiansWill));
             falseSons.Add(AddressableUtils.Load<SteppedSkillDef>(Paths.SteppedSkillDef.FalseSonBodyLaser));
             falseSons.Add(AddressableUtils.Load<SteppedSkillDef>(Paths.SteppedSkillDef.FalseSonBodyLaserBurst));
+
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefDice));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefSear));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefIceBox));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefRolyPoly0));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.ChefOilSpillSkillDef.ChefOilSpill10));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefGlaze14));
+            chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.YesChef));
         }
 
         private static void Huntress(On.RoR2.CharacterBody.orig_Start orig, CharacterBody self)
@@ -47,10 +57,6 @@ namespace AbilityDraft.Fixes
                         tracker.maxTrackingDistance = 60;
                         tracker.maxTrackingAngle = 30;
                         tracker.trackerUpdateFrequency = 10;
-                        if (skill.skillDef.skillName == "FireFlurrySeekingArrow")
-                        {
-                            var flurry = AddressableUtils.Load<EntityState>(Paths.EntityStateConfiguration.EntityStatesHuntressHuntressWeaponFireFlurrySeekingArrow);
-                        }
                     }
 
                     skill.skillInstanceData = new HuntressTrackingSkillDef.InstanceData
@@ -123,6 +129,28 @@ namespace AbilityDraft.Fixes
                         controller.growthLevel = 0;
                         controller.growthStartCost = 15;
                         controller.defaultGrowthLevelCostIncrease = 5;
+                        controller.lunarStakeStockStatValue = 2;
+                        controller.laserBurstStockStatValue = 4;
+                    }
+                }
+            }
+        }
+
+        private static void Chef(On.RoR2.CharacterBody.orig_Start orig, CharacterBody self)
+        {
+            orig(self);
+            foreach (GenericSkill skill in self.GetComponents<GenericSkill>())
+            {
+                if (chefs.Contains(skill.skillDef))
+                {
+                    ChefController controller = self.GetComponent<ChefController>();
+
+                    if (!controller) 
+                    {
+                        controller = self.gameObject.AddComponent<ChefController>();
+                        controller.characterBody = self;
+                        controller.chefAnimator = self.characterDirection.modelAnimator ?? null;
+                        //controller.cleaverStockBones = []; // TODO Fix????
                     }
                 }
             }

@@ -17,7 +17,7 @@ namespace AbilityDraft.Utils
             try
             {
                 SkillDef def = AddressableUtils.Load<SkillDef>(data.assetPath);
-                slot.SetSkillOverride(slot, def, GenericSkill.SkillOverridePriority.Loadout);
+                slot.SetSkillOverride(slot, def, GenericSkill.SkillOverridePriority.Upgrade);
                 foreach (string soundBank in data.soundBanks)
                 {
                     AkSoundEngine.LoadBank(soundBank, out uint soundId);
@@ -64,13 +64,13 @@ namespace AbilityDraft.Utils
             map.Add(Skill.TacticalSlide, (Paths.SkillDef.CommandoSlide, ["char_commando"]));
             map.Add(Skill.FragGrenades, (Paths.SkillDef.ThrowGrenade, ["char_commando"]));
             map.Add(Skill.DoubleTap, (Paths.SteppedSkillDef.CommandoBodyFirePistol, ["char_commando"]));
-            map.Add(Skill.Sabotage, (Paths.SkillDef.CommandoSabotageSpread, ["char_commando"]));
+            map.Add(Skill.Sabotage, (Paths.SkillDef.CommandoSabotageSpread, ["char_commando", "dlc4_commando"]));
 
             // huntress
             map.Add(Skill.Flurry, (Paths.HuntressTrackingSkillDef.FireFlurrySeekingArrow, ["char_huntress"]));
             map.Add(Skill.Strafe, (Paths.HuntressTrackingSkillDef.HuntressBodyFireSeekingArrow, ["char_huntress"]));
             map.Add(Skill.LaserGlaive, (Paths.HuntressTrackingSkillDef.HuntressBodyGlaive, ["char_huntress"]));
-            map.Add(Skill.LaserCyclone, (Paths.HuntressCycloneSkillDef.ThrowCycloneKick, ["char_huntress"]));
+            map.Add(Skill.LaserCyclone, (Paths.HuntressCycloneSkillDef.ThrowCycloneKick, ["char_huntress", "dlc4_huntress"]));
             map.Add(Skill.Blink, (Paths.SkillDef.HuntressBodyBlink, ["char_huntress"]));
             map.Add(Skill.PhaseBlink, (Paths.SkillDef.HuntressBodyMiniBlink, ["char_huntress"]));
             map.Add(Skill.Ballista, (Paths.SkillDef.AimArrowSnipe, ["char_huntress"]));
@@ -97,7 +97,7 @@ namespace AbilityDraft.Utils
 
             // engi
             map.Add(Skill.BounceGrenades, (Paths.SkillDef.EngiBodyFireGrenade, ["char_engi"]));
-            map.Add(Skill.LaserCutter, (Paths.SkillDef.LaserCutter, ["char_engi"]));
+            map.Add(Skill.LaserCutter, (Paths.SkillDef.LaserCutter, ["char_engi", "dlc4_engineer"]));
             map.Add(Skill.PressureMines, (Paths.SkillDef.EngiBodyPlaceMine, ["char_engi"]));
             map.Add(Skill.SpiderMines, (Paths.SkillDef.EngiBodyPlaceSpiderMine, ["char_engi"]));
             map.Add(Skill.Shield, (Paths.SkillDef.EngiBodyPlaceBubbleShield, ["char_engi"]));
@@ -146,8 +146,8 @@ namespace AbilityDraft.Utils
             // captain
             map.Add(Skill.Shotgun, (Paths.SkillDef.CaptainShotgun, ["char_captain"]));
             map.Add(Skill.Taser, (Paths.SkillDef.CaptainTazer, ["char_captain"]));
-            map.Add(Skill.Orbital, (Paths.SkillDef.CallAirstrike, ["char_captain"]));
-            map.Add(Skill.Diablo, (Paths.SkillDef.CallAirstrikeAlt, ["char_captain"]));
+            map.Add(Skill.Orbital, (Paths.CaptainOrbitalSkillDef.PrepAirstrike, ["char_captain"]));
+            map.Add(Skill.Diablo, (Paths.CaptainOrbitalSkillDef.PrepAirstrikeAlt, ["char_captain"]));
             map.Add(Skill.Supply, (Paths.CaptainSupplyDropSkillDef.PrepSupplyDrop, ["char_captain"]));
 
 
@@ -159,9 +159,6 @@ namespace AbilityDraft.Utils
             map.Add(Skill.Polar, (Paths.SkillDef.RailgunnerBodyFireMineBlinding, ["char_railgunner"]));
             map.Add(Skill.SuperCharge, (Paths.RailgunSkillDef.RailgunnerBodyChargeSnipeSuper, ["char_railgunner"]));
             map.Add(Skill.CryoCharge, (Paths.RailgunSkillDef.RailgunnerBodyChargeSnipeCryo, ["char_railgunner"]));
-
-
-
 
             // acrid
             //map.Add(Skill.Bite, "RoR2/Base/Croco/CrocoBite.asset");
@@ -199,6 +196,23 @@ namespace AbilityDraft.Utils
             map.Add(Skill.Glaze, (Paths.SkillDef.ChefGlaze14, ["char_chef"]));
             map.Add(Skill.YesChef, (Paths.SkillDef.YesChef, ["char_chef"]));
 
+            // Operator
+            map.Add(Skill.OCRCustom, (Paths.SkillDef.FireNanoPistol, ["char_dronetech"]));
+
+            // Enforcer
+            map.Add(Skill.TrenchBoom, (Paths.EnforcerEmpoweredReloadSkillDef.EnforcerRiotShotgun, ["dlc4_enforcer"]));
+            map.Add(Skill.ShrapnelGrenade, (Paths.ReloadSkillDef.EnforcerClusterGrenade, ["dlc4_enforcer"]));
+            map.Add(Skill.TrenchBoomShotgun, (Paths.ReloadSkillDef.EnforcerRiotShotgunShielded, ["dlc4_enforcer"]));
+            map.Add(Skill.ShrapnelGrenadeShotgun, (Paths.ReloadSkillDef.EnforcerClusterGrenadeShield, ["dlc4_enforcer"]));
+            map.Add(Skill.Ripcord, (Paths.SkillDef.EnforcerTearGas, ["dlc4_enforcer"]));
+            map.Add(Skill.Rally, (Paths.SkillDef.EnforcerCrowdControlDef, ["dlc4_enforcer"]));
+            map.Add(Skill.Crash, (Paths.SkillDef.ShieldLeap, ["dlc4_enforcer"]));
+
+            // Acolyte
+            map.Add(Skill.BolaThrow, (Paths.SkillDef.Bola, ["dlc4_acolyte"]));
+            map.Add(Skill.SoulJar, (Paths.SkillDef.AimSoulJar, ["dlc4_acolyte"]));
+            map.Add(Skill.Sling, (Paths.SkillDef.BladeSling, ["dlc4_acolyte"]));
+            map.Add(Skill.Javelin, (Paths.SkillDef.ThrowJavelin, ["dlc4_acolyte"]));
         }
 
         // TODO Fix crosshairs?
@@ -211,7 +225,7 @@ namespace AbilityDraft.Utils
             Skill.Nailgun,
             Skill.Rebar,
             Skill.Scrap,
-            // Skill.PowerSaw,
+            // Skill.PowerSaw, // This sort of relies on mult-t's model to visually appear... may never implement this...?
             Skill.BounceGrenades,
             // Skill.LaserCutter, // Not yet supported?
             Skill.FlameBolt,
@@ -223,7 +237,12 @@ namespace AbilityDraft.Utils
             Skill.SmartRounds,
             Skill.Drown,
             // Skill.Club,
-            Skill.Dice
+            // Skill.Dice
+            Skill.OCRCustom,
+            Skill.TrenchBoom,
+            Skill.TrenchBoomShotgun,
+            Skill.ShrapnelGrenade,
+            Skill.ShrapnelGrenadeShotgun
             ];
 
         public static Skill[] secondaries = [
@@ -231,15 +250,15 @@ namespace AbilityDraft.Utils
             Skill.PhaseBlast,
             Skill.LaserGlaive,
             Skill.LaserCyclone,
-           //  Skill.Dagger,
+            Skill.Dagger,
             Skill.Shiv,
             Skill.BlastCan,
             Skill.PressureMines,
             Skill.SpiderMines,
             Skill.Spear,
             Skill.Bomb,
-            // Skill.RisingThunder,
-            // Skill.Whirlwind,
+            //Skill.RisingThunder,
+            //Skill.Whirlwind,
             Skill.Drill,
             Skill.Barrage,
             Skill.GrappleFist, // TODO Give Loader passive (fall damage negation)?
@@ -251,7 +270,9 @@ namespace AbilityDraft.Utils
             Skill.Spikes,
             Skill.Stakes,
             Skill.Sear,
-            Skill.Ice
+            Skill.Ice,
+            Skill.BolaThrow,
+            Skill.SoulJar
             ];
 
         public static Skill[] utils = [
@@ -265,7 +286,7 @@ namespace AbilityDraft.Utils
             Skill.Harpoons,
             Skill.Snapfreeze,
             Skill.TectonicBlast,
-            Skill.Focused, // TODO FIX EXPOSE PASSIVE
+            Skill.Focused,
             Skill.Blinding,
             Skill.Disperse,
             Skill.Volley,
@@ -273,26 +294,29 @@ namespace AbilityDraft.Utils
             Skill.ChargedGauntlet,
             Skill.ThunderGauntlet,
             Skill.FrenziedLeap,
-            //Skill.Orbital,
-            //Skill.Diablo,
+            Skill.Orbital,
+            Skill.Diablo,
             Skill.Concussion,
             Skill.Polar,
             Skill.Tresspass,
             Skill.StepOfTheBrothers,
             Skill.Meridian,
             Skill.Roll,
-            Skill.OilSpill
+            Skill.OilSpill,
+            //Skill.Sling, // TODO Reactivatable doesn't show
+            //Skill.Javelin
+            // Skill.Ripcord // TODO Doesn't work
             ];
 
         public static Skill[] specials = [
             Skill.SuppressiveFire,
             Skill.FragGrenades,
             Skill.Sabotage,
-            Skill.ArrowRain,
+            Skill.ArrowRain, // TODO This and Ballista immediately trigger your primary ability after activation
             Skill.Ballista,
             Skill.LightsOut,
             Skill.Desperado,
-            Skill.Retool, // TODO doesn't seem to work
+            Skill.Retool,
             Skill.PowerMode,
             Skill.StationaryTurret,
             Skill.WalkingTurret,
@@ -304,20 +328,25 @@ namespace AbilityDraft.Utils
             Skill.Harvest,
             Skill.Pylon,
             Skill.Thunderslam,
-            Skill.Supply, // TODO is preset for each character on app load
+            Skill.Supply,
             Skill.SuperCharge,
             Skill.CryoCharge,
             Skill.Suppress,
             Skill.ChargeLaser,
             Skill.BurstLaser,
             Skill.Glaze,
-            Skill.YesChef
+            // Skill.YesChef,
+            Skill.Rally,
+            Skill.Crash
             ];
 
         // Used to make sure these skills are *never* bound as a primary
-        public static Skill[] primaryChangers = [
+        public static Skill[] cannotBePrimaries = [
             Skill.Retool,
             Skill.PowerMode,
+            Skill.PressureMines,
+            Skill.SpiderMines,
+            Skill.Harpoons,
             Skill.Sniper,
             Skill.Marksman,
             Skill.ArrowRain,
@@ -326,7 +355,9 @@ namespace AbilityDraft.Utils
             Skill.CryoCharge,
             Skill.YesChef,
             Skill.SteelProtection,
-            Skill.SurgeProtection
+            Skill.SurgeProtection,
+            Skill.GrappleFist,
+            Skill.SpikedFist
             ];
     }
 
@@ -506,7 +537,9 @@ namespace AbilityDraft.Utils
 
         // enforcer
         TrenchBoom,
+        TrenchBoomShotgun,
         ShrapnelGrenade,
+        ShrapnelGrenadeShotgun,
         SteelProtection,
         SurgeProtection,
         ShieldTackle,

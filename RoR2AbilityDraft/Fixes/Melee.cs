@@ -1,6 +1,9 @@
-﻿using System;
+﻿using AbilityDraft.Utils;
+using BepInEx;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using Paths = AbilityDraft.Utils.Paths;
 
 namespace AbilityDraft.Fixes
 {
@@ -11,24 +14,27 @@ namespace AbilityDraft.Fixes
         {
             On.RoR2.CharacterBody.Start += (orig, self) => {
                 orig(self);
-                ModelLocator locator = self.GetComponent<ModelLocator>();
-                if (locator.modelTransform)
+                if (self.isPlayerControlled)
                 {
-                    GameObject defHitbox = new("DefaultSSHitbox");
-                    BoxCollider collider = defHitbox.AddComponent<BoxCollider>();
-                    collider.size = new Vector3(240, 180, 240);
-                    HitBox hitbox = defHitbox.AddComponent<HitBox>();
-                    defHitbox.layer = LayerIndex.triggerZone.intVal;
-                    collider.isTrigger = true;
-                    defHitbox.transform.SetParent(locator.modelTransform);
-                    defHitbox.transform.position = locator.modelTransform.position;
-                    defHitbox.transform.localPosition = new Vector3(0, 1, 1.5f);
-                    defHitbox.transform.localScale *= 3.5f;
+                    ModelLocator locator = self.GetComponent<ModelLocator>();
+                    if (locator && locator.modelTransform)
+                    {
+                        GameObject defHitbox = new("DefaultSSHitbox");
+                        BoxCollider collider = defHitbox.AddComponent<BoxCollider>();
+                        collider.size = new Vector3(240, 180, 240);
+                        HitBox hitbox = defHitbox.AddComponent<HitBox>();
+                        defHitbox.layer = LayerIndex.triggerZone.intVal;
+                        collider.isTrigger = true;
+                        defHitbox.transform.SetParent(locator.modelTransform);
+                        defHitbox.transform.position = locator.modelTransform.position;
+                        defHitbox.transform.localPosition = new Vector3(0, 1, 1.5f);
+                        defHitbox.transform.localScale *= 3.5f;
 
 
-                    HitBoxGroup group = locator.modelTransform.gameObject.AddComponent<HitBoxGroup>();
-                    group.groupName = "DefaultSSGroup";
-                    group.hitBoxes = new HitBox[] { hitbox };
+                        HitBoxGroup group = locator.modelTransform.gameObject.AddComponent<HitBoxGroup>();
+                        group.groupName = "DefaultSSGroup";
+                        group.hitBoxes = new HitBox[] { hitbox };
+                    }
                 }
             };
 
@@ -58,6 +64,29 @@ namespace AbilityDraft.Fixes
                 }
 
                 return orig(self, res);
+            };
+
+            // Fixes bandit slash animation
+            On.EntityStates.Bandit2.Weapon.SlashBlade.OnEnter += (orig, self) =>
+            {
+                orig(self);
+                if (!self.characterBody.name.Contains("Bandit2Body"))
+                {
+                    // Attach animation to stomach
+                    Transform model = self.characterBody.modelLocator.modelTransform;
+                    Transform targetBone = model.GetComponentsInChildren<Transform>(true).First((t) => t.name == "stomach");
+
+                    // Create SlashBlade prefab
+                    GameObject banditSlashPrefab = AddressableUtils.Load<GameObject>(Paths.GameObject.Bandit2SlashBlade);
+                    GameObject bladeObj = UnityEngine.Object.Instantiate(banditSlashPrefab, targetBone);
+
+                    bladeObj.transform.position = model.position + Vector3.up * 1.4f;
+                    bladeObj.transform.rotation = Util.QuaternionSafeLookRotation(model.forward) * Quaternion.Euler(270, 30, 0);
+                    bladeObj.transform.localScale = Vector3.one * 1.5f;
+
+                    // Makes attack trigger at (roughly) the right time
+                    self.duration = 0.1f;
+                }
             };
         }
     }

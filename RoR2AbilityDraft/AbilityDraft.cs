@@ -55,7 +55,7 @@ namespace AbilityDraft
 
             Melee.Perform();
             Transforms.Perform();
-            Components.Perform();
+            SurvivorComponents.Perform();
             SkillHandler.Perform();
             Reload.Perform();
 

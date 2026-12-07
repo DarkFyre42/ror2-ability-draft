@@ -1,12 +1,14 @@
-﻿using BepInEx.Configuration;
+﻿using AbilityDraft.Utils;
+using BepInEx.Configuration;
+using EntityStates.CursedBook.RitualCircle;
+using RoR2;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
-using RoR2;
 using static AbilityDraft.AbilityDraft;
-using AbilityDraft.Utils;
 using Paths = AbilityDraft.Utils.Paths;
 using Skills = AbilityDraft.Utils.Skills;
 
@@ -50,10 +52,10 @@ namespace AbilityDraft.Artifacts
             // Run has started w/ the artifact & spawned body is controlled by player
             if (ArtifactEnabled && body.isPlayerControlled && body.master) 
             {
-                var primarySkill = body.skillLocator.primary;
-                var secondarySkill = body.skillLocator.secondary;
-                var utilitySkill = body.skillLocator.utility;
-                var specialSkill = body.skillLocator.special;
+                var primary = body.skillLocator.primary;
+                var secondary = body.skillLocator.secondary;
+                var util = body.skillLocator.utility;
+                var special = body.skillLocator.special;
 
                 if (playerHasDrafted.Add(body.master))
                 {
@@ -64,14 +66,10 @@ namespace AbilityDraft.Artifacts
                     playerSkillDict[body.master] = [primarySelect, secondarySelect, utilitySelect, specialSelect];
                 }
 
-                //Skills.SwapSkill(primarySkill, Skills.primaries[playerSkillDict[body.master][0]]);
-                Skills.SwapSkill(primarySkill, Skills.primaries[15]);
-                Skills.SwapSkill(secondarySkill, Skills.secondaries[20]);
-                //Skills.SwapSkill(secondarySkill, Skills.secondaries[playerSkillDict[body.master][1]]);
-                //Skills.SwapSkill(utilitySkill, Skills.utils[playerSkillDict[body.master][2]]);
-                Skills.SwapSkill(utilitySkill, Skills.utils[17]);
-                Skills.SwapSkill(specialSkill, Skills.specials[26]);
-                //Skills.SwapSkill(specialSkill, Skills.specials[playerSkillDict[body.master][3]]);
+                Skills.SwapSkill(primary, Skills.primaries[playerSkillDict[body.master][0]]);
+                Skills.SwapSkill(secondary, Skills.secondaries[playerSkillDict[body.master][1]]);
+                Skills.SwapSkill(util, Skills.utils[playerSkillDict[body.master][2]]);
+                Skills.SwapSkill(special, Skills.specials[playerSkillDict[body.master][3]]);
             }
         }
     }

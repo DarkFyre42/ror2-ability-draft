@@ -1,9 +1,12 @@
 ﻿using AbilityDraft.Utils;
 using EntityStates.Huntress.HuntressWeapon;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
 using RoR2.ContentManagement;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine.Diagnostics;
 using static RoR2.OutlineHighlight;
 using Paths = AbilityDraft.Utils.Paths;
@@ -24,8 +27,28 @@ namespace AbilityDraft
         internal static void Perform()
         {
             heretic = AddressableUtils.Load<SurvivorDef>(Paths.SurvivorDef.Heretic);
+            SkillDef[] exposeSkills = new[] {
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.MercBodyGroundLight),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.MercBodyFocusedAssault),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.MercBodyEvisProjectile),
+            };
+            SkillDef[] passive = new[]
+            {
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.CrocoPassivePoison),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.CrocoPassiveBlight),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.RailgunnerBodyPassiveConvertCrit),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.VoidSurvivorPassive),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodyInnerStrength),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.FalseSonBodyTheTamperedHeart),
+                AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefChefsKiss),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.DrifterBodyPassiveScrapToStats),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.EnforcerPassiveBigMan),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.AcolyteBodyPassiveConvertHeal),
+                AddressableUtils.Load<SkillDef>(Paths.PassiveItemSkillDef.AcolyteAltPassiveStealBackHealth),
+            };
             On.RoR2.ContentManagement.ContentManager.SetContentPacks += AddSkills;
-            // fixes retool
+
+            // fixes retool & powermode
             On.RoR2.SkillLocator.FindSkillByFamilyName += (orig, self, str) => {
                 GenericSkill skill = orig(self, str);
                 if (skill)
@@ -35,20 +58,17 @@ namespace AbilityDraft
 
                 if (str == "ToolbotBodyPrimary1")
                 {
-                    foreach (var x in self.allSkills)
-                    {
-                        Log.Debug(x.skillName);
-                    }
-                    return self.allSkills[0];
+                    return self.allSkills.First((s) => !passive.Contains(s.skillDef));
                 }
 
                 if (str == "ToolbotBodyPrimary2")
                 {
-                    foreach(var x in self.allSkills)
-                    {
-                        Log.Debug(x.skillName);
-                    }
-                    return self.allSkills.First(x => x.skillName != null && x.skillName.Contains("FireSpear"));
+                    CharacterBody cb = self.allSkills[0].characterBody;
+                    System.Random rand = new System.Random((int)cb.localStartTime.t + (int)cb.netId.Value);
+                    GenericSkill[] allAltPrimaries = self.allSkills.Where(x => x.skillName.Contains("RetoolAlt")).ToArray();
+                    GenericSkill chosenSkill = allAltPrimaries[rand.Next(0, allAltPrimaries.Count() - 1)];
+
+                    return chosenSkill;
                 }
 
                 return null;
@@ -61,18 +81,57 @@ namespace AbilityDraft
                 {
                     return skill;
                 }
+                CharacterBody cb = self.allSkills[0].characterBody;
+                System.Random rand = new System.Random((int)cb.localStartTime.t + (int)cb.netId.Value);
+                GenericSkill[] allBeacons = self.allSkills.Where(x => x.skillName.Contains("BEACON1")).ToArray();
 
+                int beaconNum = rand.Next(0, allBeacons.Count() - 1);
                 if (str == "SupplyDrop1")
                 {
-                    return self.allSkills.First(x => x.skillName != null && x.skillName.Contains("SD1"));
+                    GenericSkill chosenSkill = allBeacons[beaconNum];
+                    return chosenSkill;
                 }
-
+                allBeacons = self.allSkills.Where(x => x.skillName.Contains("BEACON2")).ToArray();
+                int beaconNum2 = rand.Next(0, allBeacons.Count() - 1);
                 if (str == "SupplyDrop2")
                 {
-                    return self.allSkills.First(x => x.skillName != null && x.skillName.Contains("SD2"));
+                    GenericSkill chosenSkill = allBeacons[beaconNum2];
+                    return chosenSkill;
                 }
 
                 return null;
+            };
+
+            // fixes expose not triggering if you have an ability that can apply it
+            IL.RoR2.HealthComponent.TakeDamageProcess += (il) =>
+            {
+                ILCursor c = new ILCursor(il);
+                Type displayClass = typeof(HealthComponent).GetNestedType("<>c__DisplayClass173_0", BindingFlags.NonPublic);
+                if (c.TryGotoNext(
+                    MoveType.Before,
+                    x => x.MatchLdloc(0),
+                    x => x.MatchLdfld(displayClass, "attackerBody"),
+                    x => x.MatchLdfld<CharacterBody>("bodyIndex"),
+                    x => x.MatchLdsfld(typeof(RoR2Content.BodyPrefabs), "MercBody"),
+                    x => x.MatchLdfld<CharacterBody>("bodyIndex")
+                    ))
+                {
+                    c.Index += 5;
+                    ILLabel branchTarget = c.Next.Operand as ILLabel;
+                    c.Index -= 5;
+                    c.RemoveRange(6);
+                    c.Emit(OpCodes.Ldloc_0);
+                    c.Emit(OpCodes.Ldfld, displayClass.GetField("attackerBody"));
+                    c.EmitDelegate<Func<CharacterBody, bool>>((attackerBody) =>
+                    {
+                        return attackerBody.skillLocator.allSkills.Any((skill) => !skill.skillName.Contains("RetoolAlt") && exposeSkills.Contains(skill.skillDef));
+                    });
+                    c.Emit(OpCodes.Brfalse, branchTarget);
+                } 
+                else
+                {
+                    Log.Debug("Error: Cannot find expose logic to overwrite");
+                }
             };
         }
 
@@ -114,10 +173,14 @@ namespace AbilityDraft
             string name = survivor.name;
             if (!isToolbot)
             {
-                int rand = UnityEngine.Random.RandomRangeInt(0, Skills.primaries.Length - 1);
-                Skills.map.TryGetValue(Skills.primaries[rand], out var data);
-                SkillDef skill = AddressableUtils.Load<SkillDef>(data.assetPath);
-                CreateGenericSkill(survivor, name + "FireSpear", skill);
+                for (int i = 0; i < Skills.primaries.Length; i++)
+                {
+                    if (Skills.primaries[i] == Skill.Flurry || Skills.primaries[i] == Skill.Strafe)
+                        continue;
+                    Skills.map.TryGetValue(Skills.primaries[i], out var data);
+                    SkillDef skill = AddressableUtils.Load<SkillDef>(data.assetPath);
+                    CreateGenericSkill(survivor, name + "RetoolAlt", skill);
+                }
             }
 
             if (!isCaptain)
@@ -129,10 +192,15 @@ namespace AbilityDraft
                     AddressableUtils.Load<SkillDef>(Paths.SkillDef.CallSupplyDropEquipmentRestock),
                     AddressableUtils.Load<SkillDef>(Paths.SkillDef.CallSupplyDropHacking),
                 };
-                int rand1 = UnityEngine.Random.RandomRangeInt(0, beacons.Count);
-                int rand2 = UnityEngine.Random.RandomRangeInt(0, beacons.Count);
-                CreateGenericSkill(survivor, name + "SD1", beacons[rand1]);
-                CreateGenericSkill(survivor, name + "SD2", beacons[rand2]);
+                CreateGenericSkill(survivor, name + "BEACON1", beacons[0]);
+                CreateGenericSkill(survivor, name + "BEACON1", beacons[1]);
+                CreateGenericSkill(survivor, name + "BEACON1", beacons[2]);
+                CreateGenericSkill(survivor, name + "BEACON1", beacons[3]);
+
+                CreateGenericSkill(survivor, name + "BEACON2", beacons[0]);
+                CreateGenericSkill(survivor, name + "BEACON2", beacons[1]);
+                CreateGenericSkill(survivor, name + "BEACON2", beacons[2]);
+                CreateGenericSkill(survivor, name + "BEACON2", beacons[3]);
             }
         }
 
@@ -148,7 +216,7 @@ namespace AbilityDraft
             family.variants = new SkillFamily.Variant[] {
                 new SkillFamily.Variant {
                     skillDef = chosenSkill,
-                    viewableNode = new(chosenSkill.skillNameToken, false, null)
+                    // viewableNode = new(chosenSkill.skillNameToken, false, null)
                 }
             };
             skill._skillFamily = family;
