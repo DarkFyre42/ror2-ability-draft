@@ -1,5 +1,5 @@
 ﻿using AbilityDraft.Utils;
-using Paths = AbilityDraft.Utils.Paths;
+using EntityStates.CursedBook.RitualCircle;
 using EntityStates.Huntress.HuntressWeapon;
 using EntityStates.Toolbot;
 using EntityStates.Treebot.Weapon;
@@ -8,6 +8,7 @@ using MonoMod.Cil;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Paths = AbilityDraft.Utils.Paths;
 using SkillDef = RoR2.Skills.SkillDef;
 
 namespace AbilityDraft.Fixes
@@ -146,6 +147,33 @@ namespace AbilityDraft.Fixes
                 }
             };
 
+            IL.EntityStates.Toolbot.ToolbotStanceBase.UpdateCrosshairParameters += (il) =>
+            {
+                ILCursor c = new ILCursor(il);
+                if (c.TryGotoNext(
+                    MoveType.Before,
+                    x => x.MatchLdarg(0),
+                    x => x.MatchCall<EntityState>("get_characterBody"),
+                    x => x.MatchLdloc(1),
+                    x => x.MatchStfld<CharacterBody>("spreadBloomCurve")
+                    ))
+                {
+                    c.Index += 3;
+                    ILLabel target = c.Next.Operand as ILLabel;
+                    c.Index -= 3;
+                    c.RemoveRange(4);
+                    c.Emit(OpCodes.Ldarg_0);
+                    c.Emit(OpCodes.Ldarg_1);
+                    c.EmitDelegate<Action<ToolbotStanceBase, ToolbotWeaponSkillDef>>((self, skillDef) =>
+                    {
+                        if ((bool)skillDef)
+                        {
+                            self.characterBody.spreadBloomCurve = ToolbotStanceBase.emptyCrosshairSpreadCurve;
+                        }
+                    });
+                }
+            };
+
             // Fixes Huntress flurry not firing 3 arrows if missing the animation
             On.EntityStates.Huntress.HuntressWeapon.FireSeekingArrow.FixedUpdate += (orig, self) =>
             {
@@ -155,6 +183,26 @@ namespace AbilityDraft.Fixes
                 }
                
                 orig(self);
+            };
+
+            // If you are not REX you don't get to weaken
+            On.RoR2.GlobalEventManager.OnHitEnemy += (orig, self, info, obj) =>
+            {
+                orig(self, info, obj);
+                if (info.attacker)
+                {
+                    CharacterBody body = info.attacker.GetComponent<CharacterBody>();
+                    if (body)
+                    {
+                        if ((info.damageType & DamageType.WeakOnHit) != 0)
+                        {
+                            if (body.bodyIndex != RoR2Content.BodyPrefabs.TreebotBody.bodyIndex)
+                            {
+                                info.damageType &= ~DamageType.WeakOnHit;
+                            }
+                        }
+                    }
+                }
             };
 
             // Fix Rex being unable to aim mortars if they're bound to non-secondary slot

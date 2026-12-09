@@ -161,12 +161,13 @@ namespace AbilityDraft.Utils
             map.Add(Skill.CryoCharge, (Paths.RailgunSkillDef.RailgunnerBodyChargeSnipeCryo, ["char_railgunner"]));
 
             // acrid
-            //map.Add(Skill.Bite, "RoR2/Base/Croco/CrocoBite.asset");
-            //map.Add(Skill.Caustic, "RoR2/Base/Croco/CrocoLeap.asset");
-            map.Add(Skill.FrenziedLeap, (Paths.SkillDef.CrocoChainableLeap, ["char_croco"]));
-            //map.Add(Skill.Epidemic, "RoR2/Base/Croco/CrocoDisease.asset");
-            //map.Add(Skill.Spit, "RoR2/Base/Croco/CrocoSpit.asset");
             //map.Add(Skill.Wounds, "RoR2/Base/Croco/CrocoSlash.asset");
+            map.Add(Skill.Spit, (Paths.SkillDef.CrocoSpit, ["char_croco"]));
+            //map.Add(Skill.Bite, "RoR2/Base/Croco/CrocoBite.asset");
+            map.Add(Skill.CausticLeap, (Paths.SkillDef.CrocoLeap, ["char_croco"]));
+            map.Add(Skill.FrenziedLeap, (Paths.SkillDef.CrocoChainableLeap, ["char_croco"]));
+            map.Add(Skill.Epidemic, (Paths.SkillDef.CrocoDisease, ["char_croco"]));
+            map.Add(Skill.Breath, (Paths.SkillDef.CrocoBreath, ["char_croco"]));
 
             //// void fiend
             map.Add(Skill.Drown, (Paths.SkillDef.FireHandBeam, ["char_voidsurvivor"]));
@@ -186,6 +187,15 @@ namespace AbilityDraft.Utils
             map.Add(Skill.Meridian, (Paths.SkillDef.FalseSonMeridiansWill, ["char_falseson"]));
             map.Add(Skill.ChargeLaser, (Paths.SteppedSkillDef.FalseSonBodyLaser, ["char_falseson"]));
             map.Add(Skill.BurstLaser, (Paths.SteppedSkillDef.FalseSonBodyLaserBurst, ["char_falseson"]));
+
+            // seeker
+            map.Add(Skill.SpiritPunch, (Paths.SteppedSkillDef.SeekerBodySpiritPunch, ["char_seeker"]));
+            map.Add(Skill.UnseenHand, (Paths.SkillDef.SeekerBodyUnseenHand, ["char_seeker"]));
+            map.Add(Skill.SoulSpiral, (Paths.SkillDef.SeekerBodySoulSpiral, ["char_seeker"]));
+            map.Add(Skill.Sojourn, (Paths.SkillDef.SeekerBodySojourn, ["char_seeker"]));
+            map.Add(Skill.Reprieve, (Paths.SkillDef.SeekerBodyReprieve, ["char_seeker"]));
+            map.Add(Skill.Meditate, (Paths.SkillDef.SeekerBodyMeditate, ["char_seeker"]));
+            map.Add(Skill.PalmBlast, (Paths.SkillDef.SeekerPalmBlast, ["char_seeker"]));
 
             // chef
             map.Add(Skill.Dice, (Paths.SkillDef.ChefDice, ["char_chef"]));
@@ -237,9 +247,10 @@ namespace AbilityDraft.Utils
             Skill.SmartRounds,
             Skill.Drown,
             // Skill.Club,
+            Skill.SpiritPunch,
             // Skill.Dice
             Skill.OCRCustom,
-            Skill.TrenchBoom,
+            Skill.TrenchBoom, // Sixth shot doesn't crit
             Skill.TrenchBoomShotgun,
             Skill.ShrapnelGrenade,
             Skill.ShrapnelGrenadeShotgun
@@ -262,17 +273,20 @@ namespace AbilityDraft.Utils
             Skill.Drill,
             Skill.Barrage,
             Skill.GrappleFist, // TODO Give Loader passive (fall damage negation)?
-            Skill.SpikedFist,
+            Skill.SpikedFist, // Grapple cooldown doesn't get set for itself if not on secondary
+            Skill.Spit, // Only applies poison when on secondary?
             Skill.Taser,
             Skill.Sniper,
             Skill.Marksman,
             Skill.Flood,
             Skill.Spikes,
             Skill.Stakes,
+            Skill.UnseenHand, // Aim issue when in two slots??
+            Skill.SoulSpiral,
             Skill.Sear,
             Skill.Ice,
             Skill.BolaThrow,
-            Skill.SoulJar
+            // Skill.SoulJar Haunt isn't applying?
             ];
 
         public static Skill[] utils = [
@@ -293,6 +307,7 @@ namespace AbilityDraft.Utils
             Skill.Proliferation, // TODO CAN'T TP TO IT
             Skill.ChargedGauntlet,
             Skill.ThunderGauntlet,
+            Skill.CausticLeap,
             Skill.FrenziedLeap,
             Skill.Orbital,
             Skill.Diablo,
@@ -301,11 +316,13 @@ namespace AbilityDraft.Utils
             Skill.Tresspass,
             Skill.StepOfTheBrothers,
             Skill.Meridian,
+            Skill.Sojourn,
+            Skill.Reprieve,
             Skill.Roll,
-            Skill.OilSpill,
-            //Skill.Sling, // TODO Reactivatable doesn't show
-            //Skill.Javelin
-            // Skill.Ripcord // TODO Doesn't work
+            Skill.OilSpill, // TODO doesn't work in primary to recast
+            // Skill.Sling, // TODO Reactivatable doesn't show
+            // Skill.Javelin
+            // Skill.Ripcord // TODO Doesn't work, can't re-activate
             ];
 
         public static Skill[] specials = [
@@ -317,7 +334,7 @@ namespace AbilityDraft.Utils
             Skill.LightsOut,
             Skill.Desperado,
             Skill.Retool,
-            Skill.PowerMode,
+            Skill.PowerMode, // Should not go on cooldown until out of power mode
             Skill.StationaryTurret,
             Skill.WalkingTurret,
             Skill.Flamethrower,
@@ -328,16 +345,32 @@ namespace AbilityDraft.Utils
             Skill.Harvest,
             Skill.Pylon,
             Skill.Thunderslam,
+            Skill.Epidemic,
+            Skill.Breath,
             Skill.Supply,
             Skill.SuperCharge,
             Skill.CryoCharge,
             Skill.Suppress,
-            Skill.ChargeLaser,
+            Skill.ChargeLaser, // TODO Laser effect doesn't show up
             Skill.BurstLaser,
+            Skill.Meditate,
+            // Skill.PalmBlast, // TODO Doesn't add tranquility buff
             Skill.Glaze,
             // Skill.YesChef,
             Skill.Rally,
             Skill.Crash
+            ];
+
+        // For Retool/Power Mode
+        public static Skill[] altPrimaries = [
+            Skill.DoubleTap,
+            Skill.Nailgun,
+            Skill.Rebar,
+            Skill.Scrap,
+            Skill.Inject,
+            Skill.SmartRounds,
+            Skill.Drown,
+            Skill.SpiritPunch
             ];
 
         // Used to make sure these skills are *never* bound as a primary
@@ -357,7 +390,9 @@ namespace AbilityDraft.Utils
             Skill.SteelProtection,
             Skill.SurgeProtection,
             Skill.GrappleFist,
-            Skill.SpikedFist
+            Skill.SpikedFist,
+            Skill.Sojourn,
+            Skill.Reprieve
             ];
     }
 

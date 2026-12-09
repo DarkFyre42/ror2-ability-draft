@@ -49,7 +49,8 @@ namespace AbilityDraft
             On.RoR2.ContentManagement.ContentManager.SetContentPacks += AddSkills;
 
             // fixes retool & powermode
-            On.RoR2.SkillLocator.FindSkillByFamilyName += (orig, self, str) => {
+            On.RoR2.SkillLocator.FindSkillByFamilyName += (orig, self, str) =>
+            {
                 GenericSkill skill = orig(self, str);
                 if (skill)
                 {
@@ -102,6 +103,25 @@ namespace AbilityDraft
                 return null;
             };
 
+            // Fixes Meditate & Palm Blast if not assigned to special
+            On.RoR2.SeekerController.CmdIncrementChakraGate += (orig, self) =>
+            {
+                orig(self);
+                CharacterBody cb = self.characterBody;
+                SkillDef meditateSkillDef = AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodyMeditate);
+                SkillDef palmBlastSkillDef = AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerPalmBlast);
+                Log.Debug("INCREMENT CHAKRA");
+                if (cb.skillLocator.allSkills.Any((skill) => skill.skillDef == meditateSkillDef))
+                {
+                    self.UnlockGateEffects(cb.master.seekerChakraGate);
+                }
+                if (cb.skillLocator.allSkills.Any((skill) => skill.skillDef == palmBlastSkillDef))
+                {
+                    Log.Debug("PALM BLAST SUCCESS");
+                    self.UnlockGateEffects(cb.master.seekerChakraGate);
+                }
+            };
+
             // fixes expose not triggering if you have an ability that can apply it
             IL.RoR2.HealthComponent.TakeDamageProcess += (il) =>
             {
@@ -117,7 +137,7 @@ namespace AbilityDraft
                     ))
                 {
                     c.Index += 5;
-                    ILLabel branchTarget = c.Next.Operand as ILLabel;
+                    ILLabel target = c.Next.Operand as ILLabel;
                     c.Index -= 5;
                     c.RemoveRange(6);
                     c.Emit(OpCodes.Ldloc_0);
@@ -126,7 +146,7 @@ namespace AbilityDraft
                     {
                         return attackerBody.skillLocator.allSkills.Any((skill) => !skill.skillName.Contains("RetoolAlt") && exposeSkills.Contains(skill.skillDef));
                     });
-                    c.Emit(OpCodes.Brfalse, branchTarget);
+                    c.Emit(OpCodes.Brfalse, target);
                 } 
                 else
                 {
@@ -173,12 +193,11 @@ namespace AbilityDraft
             string name = survivor.name;
             if (!isToolbot)
             {
-                for (int i = 0; i < Skills.primaries.Length; i++)
+                for (int i = 0; i < Skills.altPrimaries.Length; i++)
                 {
-                    if (Skills.primaries[i] == Skill.Flurry || Skills.primaries[i] == Skill.Strafe)
-                        continue;
-                    Skills.map.TryGetValue(Skills.primaries[i], out var data);
+                    Skills.map.TryGetValue(Skills.altPrimaries[i], out var data);
                     SkillDef skill = AddressableUtils.Load<SkillDef>(data.assetPath);
+                    
                     CreateGenericSkill(survivor, name + "RetoolAlt", skill);
                 }
             }
@@ -216,7 +235,7 @@ namespace AbilityDraft
             family.variants = new SkillFamily.Variant[] {
                 new SkillFamily.Variant {
                     skillDef = chosenSkill,
-                    // viewableNode = new(chosenSkill.skillNameToken, false, null)
+                    viewableNode = new(chosenSkill.skillNameToken, false, null)
                 }
             };
             skill._skillFamily = family;
@@ -262,8 +281,10 @@ namespace AbilityDraft
 
         internal static void SetupStateMachines(GameObject survivor)
         {
-            foreach (StateMachine machine in machines)
+            //foreach (StateMachine machine in machines)
+            for (int i = 0; i < machines.Count; i++)
             {
+                StateMachine machine = machines[i];
                 if (!HasMachine(survivor, machine.name))
                 {
                     NetworkStateMachine nsm = survivor.GetComponent<NetworkStateMachine>();

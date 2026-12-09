@@ -14,6 +14,7 @@ namespace AbilityDraft.Fixes
     {
         private static List<SkillDef> corruptions = new();
         private static List<SkillDef> falseSons = new();
+        private static List<SkillDef> seekers = new();
         private static List<SkillDef> chefs = new();
         internal static void Perform()
         {
@@ -21,6 +22,7 @@ namespace AbilityDraft.Fixes
             On.RoR2.CharacterBody.Start += Viend;
             //On.RoR2.CharacterBody.Start += Acolyte;
             On.RoR2.CharacterBody.Start += FalseSon;
+            On.RoR2.CharacterBody.Start += Seeker;
             On.RoR2.CharacterBody.Start += Chef;
 
             corruptions.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.CrushHealth));
@@ -33,6 +35,11 @@ namespace AbilityDraft.Fixes
             falseSons.Add(AddressableUtils.Load<SteppedSkillDef>(Paths.SteppedSkillDef.FalseSonBodyLaser));
             falseSons.Add(AddressableUtils.Load<SteppedSkillDef>(Paths.SteppedSkillDef.FalseSonBodyLaserBurst));
 
+            seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodySoulSpiral));
+            seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodySojourn));
+            seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodyMeditate));
+            seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerPalmBlast));
+           
             chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefDice));
             chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefSear));
             chefs.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.ChefIceBox));
@@ -131,6 +138,33 @@ namespace AbilityDraft.Fixes
                         controller.defaultGrowthLevelCostIncrease = 5;
                         controller.lunarStakeStockStatValue = 2;
                         controller.laserBurstStockStatValue = 4;
+                    }
+                }
+            }
+        }
+
+        private static void Seeker(On.RoR2.CharacterBody.orig_Start orig, CharacterBody self)
+        {
+            orig(self);
+            foreach (GenericSkill skill in self.GetComponents<GenericSkill>())
+            {
+                if (seekers.Contains(skill.skillDef))
+                {
+                    SeekerController controller = self.GetComponent<SeekerController>();
+                    if (!controller)
+                    {
+                        Log.Debug("CREATING SEEKER CONTROLLER");
+                        controller = self.gameObject.AddComponent<SeekerController>();
+                        controller.healingExplosionPrefab = AddressableUtils.Load<GameObject>(Paths.GameObject.MeditateSuccessVFX);
+                        controller.palmBlastSuccessEffectPrefab = AddressableUtils.Load<GameObject>(Paths.GameObject.SeekerPalmBlastChargeVFX);
+                        controller.palmBlastChakra7SuccessEffectPrefab = AddressableUtils.Load<GameObject>(Paths.GameObject.Meditate7thGateVFX);
+                        controller.palmBlastCharge = 0;
+                        GameObject lotusUi = AddressableUtils.Load<GameObject>(Paths.GameObject.SeekerLotusUI);
+                        HudOverlayManager.AddOverlay(lotusUi, new OverlayCreationParams
+                        {
+                            prefab = lotusUi,
+                            childLocatorEntry = "BottomRightCluster"
+                        });
                     }
                 }
             }
