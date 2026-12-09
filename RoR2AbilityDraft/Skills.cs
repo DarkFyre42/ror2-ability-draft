@@ -364,13 +364,33 @@ namespace AbilityDraft.Utils
         // For Retool/Power Mode
         public static Skill[] altPrimaries = [
             Skill.DoubleTap,
+            Skill.Blast,
+            Skill.Burst,
             Skill.Nailgun,
             Skill.Rebar,
             Skill.Scrap,
             Skill.Inject,
+            Skill.BounceGrenades,
+            Skill.FlameBolt,
+            Skill.PlasmaBolt,
+            Skill.Shotgun,
             Skill.SmartRounds,
             Skill.Drown,
-            Skill.SpiritPunch
+            Skill.SpiritPunch,
+            Skill.PhaseRound,
+            Skill.PhaseBlast,
+            Skill.BlastCan,
+            Skill.Spear,
+            Skill.Bomb,
+            Skill.Spit,
+            Skill.Taser,
+            Skill.SuppressiveFire,
+            Skill.FragGrenades,
+            Skill.Sabotage,
+            Skill.Flamethrower,
+            Skill.LightsOut,
+            Skill.Desperado,
+            Skill.Harvest
             ];
 
         // Used to make sure these skills are *never* bound as a primary

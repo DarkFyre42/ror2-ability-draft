@@ -12,36 +12,40 @@ namespace AbilityDraft.Fixes
             On.RoR2.CharacterBody.Start += (orig, self) => {
                 orig(self);
                 ModelLocator locator = self.GetComponent<ModelLocator>();
-                if (locator && locator.modelTransform)
+                if (locator && locator.modelTransform && self.isPlayerControlled)
                 {
                     GameObject fallback = new("FallbackTransform");
                     fallback.transform.SetParent(locator.modelTransform);
                 }
             };
 
-            On.ChildLocator.FindChild_string += (orig, self, str) => {
+            On.ChildLocator.FindChild_string += (orig, self, str) =>
+            {
                 Transform transform = orig(self, str);
                 if (transform)
                 {
                     return transform;
                 }
-
-                List<string> muzzles = new();
-                self.transformPairs.ToList().ForEach(x => {
-                    if (x.name.ToLower().Contains("muzzle"))
-                    {
-                        muzzles.Add(x.name);
-                    }
-                });
-
-                if (muzzles.Count >= 1)
+                Transform fallback = self.transform.Find("FallbackTransform");
+                if (fallback)
                 {
-                    // string toFind = muzzles[UnityEngine.Random.Range(0, muzzles.Count)];
-                    string toFind = muzzles[0];
-                    return orig(self, toFind);
-                }
+                    List<string> muzzles = new();
+                    self.transformPairs.ToList().ForEach(x =>
+                    {
+                        if (x.name.ToLower().Contains("muzzle"))
+                        {
+                            muzzles.Add(x.name);
+                        }
+                    });
 
-                return self.transform.Find("FallbackTransform");
+                    if (muzzles.Count >= 1)
+                    {
+                        // string toFind = muzzles[UnityEngine.Random.Range(0, muzzles.Count)];
+                        string toFind = muzzles[0];
+                        return orig(self, toFind);
+                    }
+                }
+                return null;
             };
 
             On.ChildLocator.FindChildIndex_string += (orig, self, str) => {

@@ -58,6 +58,7 @@ namespace AbilityDraft
             SurvivorComponents.Perform();
             SkillHandler.Perform();
             Reload.Perform();
+            Animations.Perform();
 
             var ArtifactTypes = Assembly.GetExecutingAssembly().GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(ArtifactBase)));
             foreach (var artifactType in ArtifactTypes)

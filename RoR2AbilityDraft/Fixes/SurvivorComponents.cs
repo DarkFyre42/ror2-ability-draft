@@ -37,6 +37,7 @@ namespace AbilityDraft.Fixes
 
             seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodySoulSpiral));
             seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodySojourn));
+            seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodyReprieve));
             seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerBodyMeditate));
             seekers.Add(AddressableUtils.Load<SkillDef>(Paths.SkillDef.SeekerPalmBlast));
            
