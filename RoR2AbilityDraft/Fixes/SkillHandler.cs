@@ -144,7 +144,8 @@ namespace AbilityDraft
                     c.Emit(OpCodes.Ldfld, displayClass.GetField("attackerBody"));
                     c.EmitDelegate<Func<CharacterBody, bool>>((attackerBody) =>
                     {
-                        return attackerBody.skillLocator.allSkills.Any((skill) => !skill.skillName.Contains("RetoolAlt") && exposeSkills.Contains(skill.skillDef));
+                        return (attackerBody.skillLocator.allSkills.Any((skill) => !skill.skillName.Contains("RetoolAlt") && exposeSkills.Contains(skill.skillDef))
+                        || attackerBody.bodyIndex == RoR2Content.BodyPrefabs.MercBody.bodyIndex);
                     });
                     c.Emit(OpCodes.Brfalse, target);
                 } 

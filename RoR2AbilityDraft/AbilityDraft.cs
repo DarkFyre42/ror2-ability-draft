@@ -44,9 +44,7 @@ namespace AbilityDraft
         public const string PluginGUID = PluginAuthor + "." + PluginName;
         public const string PluginAuthor = "DarkFyre";
         public const string PluginName = "AbilityDraft";
-        public const string PluginVersion = "0.1.0";
-
-        public List<ArtifactBase> Artifacts = new List<ArtifactBase>();
+        public const string PluginVersion = "0.2.0";
 
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
@@ -59,26 +57,24 @@ namespace AbilityDraft
             SkillHandler.Perform();
             Reload.Perform();
             Animations.Perform();
+            SkillRerollEquipment.Define();
 
-            var ArtifactTypes = Assembly.GetExecutingAssembly().GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(ArtifactBase)));
-            foreach (var artifactType in ArtifactTypes)
-            {
-                ArtifactBase artifact = (ArtifactBase)Activator.CreateInstance(artifactType);
-                if (ValidateArtifact(artifact, Artifacts))
-                {
-                    artifact.Init(Config);
-                }
-            }
+            BalancedDraftArtifact.Init(Config);
+            RandomDraftArtifact.Init(Config);
         }
 
-        public bool ValidateArtifact(ArtifactBase artifact, List<ArtifactBase> artifactList)
+        private void Update()
         {
-            var enabled = Config.Bind<bool>("Artifact: " + artifact.ArtifactName, "Enable Artifact?", true, "Should this artifact appear for selection?").Value;
-            if (enabled)
-            {
-                artifactList.Add(artifact);
-            }
-            return enabled;
+            // Spawn the added lunar item on F2 press - debugging only
+            //if (Input.GetKeyDown(KeyCode.F2))
+            //{
+            //    var transform = PlayerCharacterMasterController.instances[0].master.GetBodyObject().transform;
+
+            //    // And then drop our defined item in front of the player.
+
+            //    Log.Info($"Player pressed F2. Spawning our custom item at coordinates {transform.position}");
+            //    PickupDropletController.CreatePickupDroplet(PickupCatalog.FindPickupIndex(SkillRerollEquipment.skillRerollItem.equipmentIndex), transform.position, transform.forward * 20f);
+            //}
         }
     }
 }
